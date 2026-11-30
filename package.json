@@ -1,0 +1,28 @@
+{
+  "name": "8415wallet",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Standalone 8415wallet V2 source distribution",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:sdk": "tsc -p tsconfig.package.json",
+    "build:browser": "tsc -p tsconfig.browser-v2.json && node --input-type=module -e \"import {buildLoginVendor} from './scripts/package/build-login-vendor.mjs'; import {copyFileSync} from 'node:fs'; buildLoginVendor(); copyFileSync('dist/browser/browser-v2.js','dist/browser/browser.js')\"",
+    "build": "npm run build:sdk && npm run build:browser",
+    "wallet": "node src/cli/main.ts",
+    "start": "node server/v2/runtime-entry.mjs",
+    "operator:initialize": "node server/v2/operator-init.mjs",
+    "operator:activate": "node server/v2/operator-activate.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.2"
+  }
+}

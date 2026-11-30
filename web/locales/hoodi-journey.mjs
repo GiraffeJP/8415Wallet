@@ -1,0 +1,80 @@
+export const HOODI_TEXT = Object.freeze({
+  en: Object.freeze({
+    panel: 'Hoodi original release and late register history',
+    title: 'Hoodi — original release / later register history',
+    help: 'Compare the original v2 record with a later v3 for the bound test asset. Read only; no release or transaction is authorized.',
+    input: 'Original release and later v3 evidence JSON',
+    button: 'Compare authenticated Hoodi history',
+    EVIDENCE_FILE_REQUIRED: 'Choose an evidence JSON file.',
+    EVIDENCE_FILE_TOO_LARGE: 'Choose an evidence file of at most 65536 bytes.',
+    EVIDENCE_INTEGER_INVALID: 'Integer fields must be decimal strings, not JSON numbers.',
+    EVIDENCE_ENVELOPE_INVALID: 'The evidence must contain exactly the keys original and laterV3.',
+    EVIDENCE_SESSION_MISMATCH: 'The signed-in account, chain 560048 and tenant must match the manifest.',
+    HOODI_EVIDENCE_UNAVAILABLE: 'This Hoodi history comparison could not be completed.'
+  }),
+  'zh-Hans': Object.freeze({
+    panel: 'Hoodi 原始发布与后续登记历史',
+    title: 'Hoodi——原始发布／后续登记历史',
+    help: '将绑定测试资产的原始 v2 记录与后续 v3 记录进行比对。只读；不授权任何发布或交易。',
+    input: '原始发布与后续 v3 证据 JSON',
+    button: '比对已认证的 Hoodi 历史',
+    EVIDENCE_FILE_REQUIRED: '请选择一个证据 JSON 文件。',
+    EVIDENCE_FILE_TOO_LARGE: '证据文件不得超过 65536 字节。',
+    EVIDENCE_INTEGER_INVALID: '整数必须是十进制字符串，不能是 JSON 数字。',
+    EVIDENCE_ENVELOPE_INVALID: '证据必须只包含 original 和 laterV3 两个键。',
+    EVIDENCE_SESSION_MISMATCH: '已登录账户、链 560048 与租户必须与清单一致。',
+    HOODI_EVIDENCE_UNAVAILABLE: '无法完成本次 Hoodi 历史比对。'
+  }),
+  'zh-Hant': Object.freeze({
+    panel: 'Hoodi 原始發布與後續登記歷史',
+    title: 'Hoodi——原始發布／後續登記歷史',
+    help: '將綁定測試資產的原始 v2 紀錄與後續 v3 紀錄進行比對。唯讀；不授權任何發布或交易。',
+    input: '原始發布與後續 v3 證據 JSON',
+    button: '比對已認證的 Hoodi 歷史',
+    EVIDENCE_FILE_REQUIRED: '請選擇一個證據 JSON 檔案。',
+    EVIDENCE_FILE_TOO_LARGE: '證據檔案不得超過 65536 位元組。',
+    EVIDENCE_INTEGER_INVALID: '整數必須是十進位字串，不能是 JSON 數字。',
+    EVIDENCE_ENVELOPE_INVALID: '證據必須只包含 original 與 laterV3 兩個鍵。',
+    EVIDENCE_SESSION_MISMATCH: '已登入帳戶、鏈 560048 與租戶必須與清單一致。',
+    HOODI_EVIDENCE_UNAVAILABLE: '無法完成本次 Hoodi 歷史比對。'
+  }),
+  fr: Object.freeze({
+    panel: 'Historique Hoodi de publication originale et de registre ultérieur',
+    title: 'Hoodi — publication originale / historique de registre ultérieur',
+    help: 'Compare l’enregistrement v2 original avec un v3 ultérieur pour l’actif de test lié. Lecture seule ; aucune publication ni transaction n’est autorisée.',
+    input: 'JSON de preuve de publication originale et v3 ultérieur',
+    button: 'Comparer l’historique Hoodi authentifié',
+    EVIDENCE_FILE_REQUIRED: 'Choisissez un fichier JSON de preuve.',
+    EVIDENCE_FILE_TOO_LARGE: 'Choisissez un fichier de preuve d’au plus 65536 octets.',
+    EVIDENCE_INTEGER_INVALID: 'Les champs entiers doivent être des chaînes décimales, pas des nombres JSON.',
+    EVIDENCE_ENVELOPE_INVALID: 'La preuve doit contenir exactement les clés original et laterV3.',
+    EVIDENCE_SESSION_MISMATCH: 'Le compte connecté, la chaîne 560048 et le locataire doivent correspondre au manifeste.',
+    HOODI_EVIDENCE_UNAVAILABLE: 'Cette comparaison de l’historique Hoodi n’a pas pu être terminée.'
+  }),
+  es: Object.freeze({
+    panel: 'Historial de registro original y posterior de Hoodi',
+    title: 'Hoodi — publicación original / historial de registro posterior',
+    help: 'Compara el registro v2 original con un v3 posterior para el activo de prueba vinculado. Solo lectura; no se autoriza ninguna publicación ni transacción.',
+    input: 'JSON de evidencia de publicación original y v3 posterior',
+    button: 'Comparar historial Hoodi autenticado',
+    EVIDENCE_FILE_REQUIRED: 'Elige un archivo JSON de evidencia.',
+    EVIDENCE_FILE_TOO_LARGE: 'Elige un archivo de evidencia de 65536 bytes como máximo.',
+    EVIDENCE_INTEGER_INVALID: 'Los campos enteros deben ser cadenas decimales, no números JSON.',
+    EVIDENCE_ENVELOPE_INVALID: 'La evidencia debe contener exactamente las claves original y laterV3.',
+    EVIDENCE_SESSION_MISMATCH: 'La cuenta conectada, la cadena 560048 y el inquilino deben coincidir con el manifiesto.',
+    HOODI_EVIDENCE_UNAVAILABLE: 'No se pudo completar esta comparación del historial Hoodi.'
+  }),
+  ja: Object.freeze({
+    panel: 'Hoodi 元リリースと後期レジスター履歴',
+    title: 'Hoodi——元リリース／後期レジスター履歴',
+    help: 'バインドされたテスト資産について、元の v2 レコードと後の v3 レコードを比較します。読み取り専用であり、リリースや取引を承認するものではありません。',
+    input: '元リリースと後の v3 エビデンス JSON',
+    button: '認証済み Hoodi 履歴を比較',
+    EVIDENCE_FILE_REQUIRED: 'エビデンス JSON ファイルを選択してください。',
+    EVIDENCE_FILE_TOO_LARGE: 'エビデンスファイルは最大 65536 バイトにしてください。',
+    EVIDENCE_INTEGER_INVALID: '整数フィールドは JSON 数値ではなく、10 進文字列でなければなりません。',
+    EVIDENCE_ENVELOPE_INVALID: 'エビデンスには original と laterV3 のキーのみを含めてください。',
+    EVIDENCE_SESSION_MISMATCH: 'サインイン中のアカウント、チェーン 560048、テナントはマニフェストと一致する必要があります。',
+    HOODI_EVIDENCE_UNAVAILABLE: 'この Hoodi 履歴比較は完了できませんでした。'
+  })
+});

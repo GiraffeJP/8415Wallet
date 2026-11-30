@@ -1,0 +1,80 @@
+import { tenantBasePath } from '../web/tenant-path.mjs';
+/** Public binding validation. Never returns credential material. */
+import { isAbsolute, normalize } from 'node:path';
+import { getAddress } from 'ethers';
+import { loginOrigin } from '../web/login-core.mjs';
+import { validateMailConfig } from './mail-config.mjs';
+import { validateTaskListingConfig } from './task-listing-config.mjs';
+import { validateTaskExactConfig } from './task-exact-config.mjs';
+import { validWalletName } from './login-identifier.mjs';
+import { validateLoopbackPorts } from './ports.mjs';
+const chains = new Set(['1', '8453', '11155111', '84532', '560048', '31337']);
+const fail = code => { throw new Error(code); };
+export function validateAccountBindings(accounts) {
+  if (!Array.isArray(accounts) || accounts.length > 10000) fail('AUTH_ACCOUNTS_REQUIRED');
+  const names = new Set(), pairs = new Set(), walletNames = new Set();
+  for (const user of accounts) {
+    if (user && Object.keys(user).some(key => !['username', 'wallets', 'passwordHash', 'caFingerprints', 'walletName'].includes(key))) fail('AUTH_ACCOUNT_FIELD_REFUSED');
+    if (!user || typeof user.username !== 'string' || !/^[a-z0-9][a-z0-9._-]{2,63}$/.test(user.username) ||
+      ['__proto__', 'constructor', 'prototype'].includes(user.username) || names.has(user.username)) fail('AUTH_USERNAME_REFUSED');
+    names.add(user.username);
+    if (user.walletName !== undefined) {
+      if (!validWalletName(user.walletName) || walletNames.has(user.walletName)) fail('AUTH_WALLET_NAME_REFUSED');
+      walletNames.add(user.walletName);
+    }
+    if (!Array.isArray(user.wallets) || !user.wallets.length || user.wallets.length > 64) fail('AUTH_WALLET_BINDING_REQUIRED');
+    for (const wallet of user.wallets) {
+      if (wallet && Object.keys(wallet).some(key => !['account', 'chainId'].includes(key))) fail('AUTH_WALLET_FIELD_REFUSED');
+      if (!wallet || typeof wallet.account !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(wallet.account) ||
+        /^0x0{40}$/i.test(wallet.account) || typeof wallet.chainId !== 'string' || !chains.has(wallet.chainId)) fail('AUTH_WALLET_BINDING_REFUSED');
+      // Match the service's identity canonicalization, including mixed case.
+      const pair = `${getAddress(wallet.account.toLowerCase())}:${wallet.chainId}`;
+      if (pairs.has(pair)) fail('AUTH_DUPLICATE_WALLET_CHAIN_BINDING');
+      pairs.add(pair);
+    }
+    if (user.passwordHash !== undefined && !/^scrypt-v1\$[a-f0-9]{32}\$[a-f0-9]{64}$/.test(user.passwordHash)) fail('AUTH_PASSWORD_HASH_REFUSED');
+    if (user.caFingerprints !== undefined && (!Array.isArray(user.caFingerprints) ||
+      !user.caFingerprints.every(value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)))) fail('AUTH_CA_BINDING_REFUSED');
+  }
+  // A name may be an alias of its own account, never a different account.
+  for (const user of accounts) if (user.walletName !== undefined && names.has(user.walletName) && user.walletName !== user.username) fail('AUTH_WALLET_NAME_REFUSED');
+  return Object.freeze({ accountCount: names.size, bindingCount: pairs.size });
+}
+export function validateAuthConfig(config, { exactV2 = false } = {}) {
+  if (typeof exactV2 !== 'boolean') fail('AUTH_CONFIG_REFUSED');
+  if (!config || typeof config !== 'object' || Array.isArray(config)) fail('AUTH_CONFIG_REFUSED');
+  if (Object.keys(config).some(key => !['origin', 'tenant', 'publicEntryTenant', 'basePath', 'port', 'statePath', 'accounts', 'ca', 'reservedPorts', 'socketPath', 'mail', 'listing', 'taskTestAssets', 'exact', 'betaPasswordReset'].includes(key))) fail('AUTH_CONFIG_FIELD_REFUSED');
+  if (config.publicEntryTenant !== undefined && (config.publicEntryTenant !== 'default' || config.tenant === 'default' || (config.basePath ?? '') !== '')) fail('AUTH_PUBLIC_ENTRY_BINDING_REFUSED');
+  validateBetaPasswordReset(config.betaPasswordReset,config.accounts);
+  validateTaskExactConfig(config.exact, { v2: exactV2 });
+  validateMailConfig(config.mail);
+  try { validateTaskListingConfig(config.listing); } catch (error) { if (error.message !== 'TASK_LISTING_CONFIGURATION_REQUIRED') throw error; }
+  const url = loginOrigin(config.origin);
+  try { tenantBasePath(config.tenant, Object.hasOwn(config, 'basePath') ? config.basePath : ''); } catch { fail('AUTH_ORIGIN_TENANT_REFUSED'); }
+  if (url.origin !== config.origin || typeof config.tenant !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(config.tenant)) fail('AUTH_ORIGIN_TENANT_REFUSED');
+  if (config.socketPath !== undefined) {
+    if (config.port !== undefined || typeof config.socketPath !== 'string' || !/^\/[A-Za-z0-9_./-]+\.sock$/.test(config.socketPath) || normalize(config.socketPath) !== config.socketPath || Buffer.byteLength(config.socketPath) > 100) fail('AUTH_SOCKET_PATH_REFUSED');
+  } else validateLoopbackPorts(config);
+  if (config.socketPath !== undefined && config.reservedPorts !== undefined && (!Array.isArray(config.reservedPorts) || config.reservedPorts.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) fail('AUTH_RESERVED_PORT_REFUSED');
+  if (typeof config.statePath !== 'string' || !isAbsolute(config.statePath) || normalize(config.statePath) !== config.statePath ||
+    config.statePath.includes('\0')) fail('AUTH_STATE_PATH_REFUSED');
+  return validateAccountBindings(config.accounts);
+}
+
+
+/** A test reset profile is explicit server configuration, never a request or release label. */
+export function validateBetaPasswordReset(policy,accounts){
+  if(policy===undefined||policy===null)return null;
+  const fail=()=>{throw Error('AUTH_BETA_PASSWORD_RESET_CONFIG_REFUSED');};
+  if(!Array.isArray(accounts)||!policy||typeof policy!=='object'||Array.isArray(policy)||
+    Object.keys(policy).sort().join(',')!=='accounts,mode'||policy.mode!=='test-otp-only'||
+    !Array.isArray(policy.accounts)||!policy.accounts.length||policy.accounts.length>100||
+    policy.accounts.some(name=>typeof name!=='string')||new Set(policy.accounts).size!==policy.accounts.length)fail();
+  const testChains=new Set(['11155111','84532','560048','31337']);
+  for(const name of policy.accounts){
+    const user=accounts.find(value=>value.username===name);
+    if(!user||!user.wallets.length||user.wallets.some(wallet=>!testChains.has(wallet.chainId)))fail();
+  }
+  return Object.freeze({mode:'test-otp-only',accounts:Object.freeze([...policy.accounts])});
+}
+
